@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>五把鑰匙｜手機加入</title>
+<style>
+  :root { --teal: #1E4D4B; --teal2: #2D6A67; --amber: #D97736; --soft: #F3E5D8; --cream: #FAF8F5; --muted: #5A626A; --border: #E4DFD7; --pink: #D0566C; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background: var(--cream); color: #222629; min-height: 100vh; }
+  header { background: linear-gradient(135deg, var(--teal), #143635); color: #FFF; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+  header .t { font-weight: 800; font-size: 16px; }
+  header .me { font-size: 13px; color: #BFD8D6; }
+  main { padding: 18px; max-width: 520px; margin: 0 auto; }
+  .card { background: #FFF; border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+  h2 { font-size: 22px; color: var(--teal); margin-bottom: 8px; }
+  p { font-size: 16px; line-height: 1.6; }
+  .muted { color: var(--muted); font-size: 14px; }
+  input[type=text] { width: 100%; font-size: 18px; padding: 12px 14px; border: 2px solid var(--border); border-radius: 12px; margin: 12px 0; font-family: inherit; }
+  input[type=text]:focus { outline: none; border-color: var(--amber); }
+  .btn { display: block; width: 100%; font-size: 18px; font-weight: 800; padding: 14px; border-radius: 14px; border: none; cursor: pointer;
+    background: var(--amber); color: #FFF; font-family: inherit; }
+  .btn.teal { background: var(--teal); }
+  .btn:disabled { opacity: .5; }
+  .big-emoji { font-size: 56px; text-align: center; margin: 8px 0; }
+  .center { text-align: center; }
+  .dim { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px; border-radius: 14px; border: 2px solid var(--border);
+    background: #FFF; margin-bottom: 10px; text-align: left; font-family: inherit; cursor: pointer; transition: all .15s; }
+  .dim .ic { font-size: 28px; }
+  .dim .nm { font-weight: 800; font-size: 17px; }
+  .dim .q { font-size: 13.5px; color: var(--muted); line-height: 1.4; }
+  .dim .ck { margin-left: auto; font-size: 22px; opacity: .25; }
+  .dim.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 12%, white); }
+  .dim.on .ck { opacity: 1; }
+  .mission { border-top: 8px solid var(--teal); }
+  .mission .cat { font-weight: 800; color: var(--muted); font-size: 14px; letter-spacing: 1px; }
+  .mission .title { font-size: 30px; font-weight: 800; margin: 6px 0 10px; }
+  .mission .desc { font-size: 18px; line-height: 1.6; }
+  .timer { font-size: 64px; font-weight: 800; color: var(--amber); text-align: center; font-variant-numeric: tabular-nums; margin: 6px 0; }
+  .spinner { width: 160px; height: 160px; margin: 20px auto; border-radius: 50%; border: 5px solid var(--teal);
+    background: conic-gradient(#D97736 0 72deg, #3E7CB1 0 144deg, #8A6BBE 0 216deg, #5E9B4F 0 288deg, #D0566C 0 360deg);
+    animation: spin .6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .opt { display: block; width: 100%; padding: 16px; border-radius: 14px; border: 2px solid var(--border); background: #FFF; margin-bottom: 10px;
+    text-align: left; font-family: inherit; font-size: 17px; font-weight: 800; color: var(--teal); cursor: pointer; }
+  .opt small { display: block; font-weight: 600; color: var(--amber); font-size: 14px; margin-top: 4px; }
+  .opt.on { border-color: var(--amber); background: var(--soft); }
+  .pose { font-size: 72px; text-align: center; }
+  .count { font-size: 96px; font-weight: 900; color: var(--amber); text-align: center; }
+  .ok { color: #2E7D4F; font-weight: 800; text-align: center; margin-top: 10px; }
+  .err { color: var(--pink); font-size: 14px; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header><span class="t">🌱 五把鑰匙</span><span class="me" id="me"></span></header>
+<main id="app"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  const { DIMS, MISSIONS, VOTES, SPIN_MS, TASK_SEC, param, createStore } = window.FA;
+  const S = createStore();
+  const app = document.getElementById('app');
+  const el = (tag, attrs, ...kids) => {
+    const e = document.createElement(tag);
+    for (const k in (attrs || {})) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'style') e.setAttribute('style', attrs[k]);
+      else if (k.startsWith('on')) e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    kids.flat().forEach(c => e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c));
+    return e;
+  };
+  const show = (...nodes) => { app.innerHTML = ''; nodes.forEach(n => app.appendChild(n)); };
+
+  // per-tab id so rehearsal tabs on one computer count as different people
+  let pid = sessionStorage.getItem('jj5d_pid');
+  if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('jj5d_pid', pid); }
+
+  let room = param('room');
+  let name = sessionStorage.getItem('jj5d_name') || '';
+
+  function askRoom() {
+    const inp = el('input', { type: 'text', inputmode: 'numeric', placeholder: '輸入大螢幕上的 4 位數房號', maxlength: '8' });
+    show(el('div', { class: 'card' }, el('h2', {}, '輸入房號'), el('p', { class: 'muted' }, '大螢幕上有房號，或直接掃 QR Code'), inp,
+      el('button', { class: 'btn', onclick: () => { const v = inp.value.trim(); if (v) location.search = '?room=' + encodeURIComponent(v); } }, '進入')));
+  }
+
+  function askName() {
+    const inp = el('input', { type: 'text', placeholder: '例如：小美、阿傑', maxlength: '12', value: localStorage.getItem('jj5d_lastname') || '' });
+    const go = () => {
+      const v = inp.value.trim().slice(0, 12);
+      if (!v) { inp.focus(); return; }
+      name = v; sessionStorage.setItem('jj5d_name', v); localStorage.setItem('jj5d_lastname', v);
+      start();
+    };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    show(el('div', { class: 'card' }, el('div', { class: 'big-emoji' }, '👋'), el('h2', { class: 'center' }, '歡迎加入互動！'),
+      el('p', { class: 'muted center' }, '房號 ' + room + '・輸入暱稱就能開始'), inp, el('button', { class: 'btn', onclick: go }, '加入')));
+  }
+
+  /* ---------- 主流程 ---------- */
+  const base = () => 'rooms/' + room;
+  let state = {}, rendered = '', tick = null;
+
+  function start() {
+    document.getElementById('me').textContent = name + '・房號 ' + room;
+    S.set(base() + '/players/' + pid, { name, at: S.now() });
+    show(el('div', { class: 'card center' }, el('div', { class: 'big-emoji' }, '⏳'), el('p', {}, '連線中…')));
+    S.on(base() + '/state', v => { state = v || {}; render(); });
+  }
+
+  function render() {
+    const mode = state.mode || 'idle';
+    if (mode === 'radar') return once('radar', renderRadar);
+    if (mode === 'vote') return renderVote();
+    if (mode === 'wheel') return renderWheel();
+    if (mode === 'lobby') return once('lobby', () => show(el('div', { class: 'card center' },
+      el('div', { class: 'big-emoji' }, '✅'), el('h2', {}, '加入成功，' + name + '！'),
+      el('p', {}, '先跟隔壁的同學打個招呼 👋'), el('p', { class: 'muted' }, '互動開始時，這裡會自動跳出題目'))));
+    if (mode === 'end') return once('end', () => show(el('div', { class: 'card center' },
+      el('div', { class: 'big-emoji' }, '🙏'), el('h2', {}, '謝謝你的參與！'), el('p', {}, '請看大螢幕上的「共同點牆」'))));
+    once('idle', () => show(el('div', { class: 'card center' },
+      el('div', { class: 'big-emoji' }, '👀'), el('h2', {}, '請看大螢幕'), el('p', { class: 'muted' }, '講者分享中，下一個互動會自動出現在這裡'))));
+  }
+  function once(key, fn) { if (rendered === key) return; rendered = key; clearInterval(tick); fn(); }
+
+  /* ---------- 互動① ---------- */
+  function renderRadar() {
+    const saved = localStorage.getItem('jj5d_radar_' + room + '_' + pid);
+    const picks = saved ? saved.split('').map(x => x === '1') : [false, false, false, false, false];
+    const status = el('div', { class: 'ok' });
+    if (saved) status.textContent = '✓ 已送出（可以修改再送）';
+    const btns = DIMS.map((d, i) => {
+      const b = el('button', { class: 'dim' + (picks[i] ? ' on' : ''), style: '--c:' + d.color, onclick: () => { picks[i] = !picks[i]; b.classList.toggle('on', picks[i]); status.textContent = ''; } },
+        el('span', { class: 'ic' }, d.icon),
+        el('span', {}, el('div', { class: 'nm', style: 'color:' + d.color }, d.name + '活動'), el('div', { class: 'q' }, d.q)),
+        el('span', { class: 'ck' }, '✅'));
+      return b;
+    });
+    const send = () => {
+      const s = picks.map(x => x ? '1' : '0').join('');
+      S.set(base() + '/radar/' + pid, s);
+      try { localStorage.setItem('jj5d_radar_' + room + '_' + pid, s); } catch (e) {}
+      status.textContent = '✓ 已送出！請看大螢幕的雷達圖';
+    };
+    show(el('div', { class: 'card' }, el('h2', {}, '📊 這一週，你有做到哪些？'), el('p', { class: 'muted', style: 'margin-bottom:12px' }, '有做到的點亮，沒有就不用點'),
+      btns, el('button', { class: 'btn', onclick: send }, '送出'), status));
+  }
+
+  /* ---------- 互動② ---------- */
+  function renderWheel() {
+    const w = state.wheel;
+    if (!w || !w.spinId) return once('wheel-wait', () => show(el('div', { class: 'card center' },
+      el('div', { class: 'big-emoji' }, '🎡'), el('h2', {}, '五福轉盤'), el('p', {}, '先找好隔壁的搭檔！'), el('p', { class: 'muted' }, '主持人轉轉盤後，任務會出現在這裡'))));
+    const now = S.now();
+    if (now < w.spinAt + SPIN_MS) {
+      once('spin-' + w.spinId, () => show(el('div', { class: 'card center' }, el('div', { class: 'spinner' }), el('h2', {}, '轉盤轉動中…'), el('p', { class: 'muted' }, '猜猜看會是哪一類？'))));
+      setTimeout(render, w.spinAt + SPIN_MS - now + 50);
+      return;
+    }
+    const m = MISSIONS[w.idx] || MISSIONS[0];
+    const doneKey = 'jj5d_done_' + w.spinId + '_' + pid;
+    if (!w.timerStart) return once('m-' + w.spinId, () => show(missionCard(m), el('div', { class: 'card center' }, el('p', { class: 'muted' }, '⏳ 等主持人按「開始 30 秒」…'))));
+    const left = () => TASK_SEC - Math.floor((S.now() - w.timerStart) / 1000);
+    if (left() > 0) {
+      return once('run-' + w.spinId + '-' + w.timerStart, () => {
+        const t = el('div', { class: 'timer' }, String(left()));
+        show(missionCard(m), el('div', { class: 'card center' }, t, el('p', { class: 'muted' }, '和搭檔一起完成吧！')));
+        tick = setInterval(() => { const s = left(); if (s > 0) t.textContent = s; else { clearInterval(tick); render(); } }, 250);
+      });
+    }
+    once('done-' + w.spinId, () => {
+      const box = el('div', { class: 'card center' });
+      const finish = () => {
+        S.set(base() + '/done/' + w.spinId + '/' + pid, true);
+        try { localStorage.setItem(doneKey, '1'); } catch (e) {}
+        box.innerHTML = '';
+        box.appendChild(el('div', { class: 'big-emoji' }, '🎉'));
+        box.appendChild(el('p', { class: 'ok' }, '完成！請看大螢幕'));
+      };
+      if (localStorage.getItem(doneKey)) { finish(); show(missionCard(m), box); return; }
+      box.appendChild(el('div', { class: 'timer', style: 'font-size:34px;color:#D0566C' }, '時間到！'));
+      if (w.idx === 4) {
+        const inp = el('input', { type: 'text', maxlength: '20', placeholder: '你們最意外的共同點（20 字內）' });
+        const err = el('div', { class: 'err' });
+        box.appendChild(el('p', {}, '把你們最意外的共同點送上大螢幕 👇'));
+        box.appendChild(inp); box.appendChild(err);
+        box.appendChild(el('button', { class: 'btn', onclick: () => {
+          const v = inp.value.trim().slice(0, 20);
+          if (!v) { err.textContent = '請先輸入一個共同點'; return; }
+          S.push(base() + '/common', { text: v, name, at: S.now() });
+          finish();
+        } }, '送出共同點並完成 ✅'));
+      } else {
+        box.appendChild(el('button', { class: 'btn', onclick: finish }, '我們完成了 ✅'));
+      }
+      show(missionCard(m), box);
+    });
+  }
+  function missionCard(m) {
+    return el('div', { class: 'card mission', style: 'border-top-color:' + m.color },
+      el('div', { class: 'cat' }, m.cat + '｜雙人任務'),
+      el('div', { class: 'title', style: 'color:' + m.color }, m.title),
+      el('div', { class: 'desc' }, m.desc));
+  }
+
+  /* ---------- 互動③ ---------- */
+  let lastCount = 0;
+  function renderVote() {
+    const myKey = 'jj5d_vote_' + room + '_' + pid;
+    const mine = localStorage.getItem(myKey);
+    const countAt = state.countAt || 0;
+    const now = S.now();
+    if (countAt && now - countAt < 3300 && countAt !== lastCount) {
+      lastCount = countAt;
+      rendered = 'count';
+      clearInterval(tick);
+      const n = el('div', { class: 'count' }, '1');
+      const v = mine !== null ? VOTES[+mine] : null;
+      show(el('div', { class: 'card center' }, n, el('p', {}, v ? '準備做：' + v.icon + ' ' + v.pose : '舉手跟著大家一起動！')));
+      tick = setInterval(() => {
+        const e = S.now() - countAt;
+        if (e < 800) n.textContent = '1'; else if (e < 1600) n.textContent = '2'; else if (e < 2400) n.textContent = '3';
+        else { n.textContent = v ? v.icon : '🙌'; }
+        if (e > 5400) { clearInterval(tick); rendered = ''; renderVote(); }
+      }, 100);
+      return;
+    }
+    if (rendered === 'count') return;
+    const key = 'vote-' + (mine === null ? 'none' : mine);
+    once(key, () => {
+      if (mine !== null) {
+        const v = VOTES[+mine];
+        show(el('div', { class: 'card center' }, el('p', { class: 'muted' }, '你投給了'), el('h2', {}, v.title),
+          el('div', { class: 'pose' }, v.icon), el('p', { style: 'font-size:22px;font-weight:800;color:#D97736' }, '數到三，請' + v.pose + '！'),
+          el('button', { class: 'btn teal', style: 'margin-top:14px', onclick: () => { localStorage.removeItem(myKey); rendered = ''; renderVote(); } }, '改投別的')));
+        return;
+      }
+      show(el('div', { class: 'card' }, el('h2', {}, '🗳️ 下學期你最想體驗哪一個？'),
+        VOTES.map((v, i) => el('button', { class: 'opt', onclick: () => {
+          S.set(base() + '/votes/' + pid, i);
+          try { localStorage.setItem(myKey, String(i)); } catch (e) {}
+          rendered = ''; renderVote();
+        } }, (i + 1) + '. ' + v.title, el('small', {}, '投票動作：' + v.icon + ' ' + v.pose)))));
+    });
+  }
+
+  if (!room) askRoom(); else if (!name) askName(); else start();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>讓生活重新平衡的五把鑰匙</title>
+<style>
+  :root {
+    --bg-cream: #FAF8F5; --bg-card: #FFFFFF; --primary-teal: #1E4D4B; --secondary-teal: #2D6A67;
+    --accent-amber: #D97736; --accent-soft: #F3E5D8; --text-dark: #222629; --text-muted: #5A626A;
+    --border-light: #E4DFD7; --c-social: #D0566C;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+    background-color: #1A1D1E; color: var(--text-dark); display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  .presentation-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px; min-height: 0; }
+  .slide {
+    display: none; width: 100%; max-width: 1120px; aspect-ratio: 16 / 9; max-height: 100%;
+    background: var(--bg-cream); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+    padding: 36px 50px; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
+    animation: fadeIn 0.3s ease;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .slide::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px;
+    background: linear-gradient(90deg, var(--primary-teal) 0%, var(--secondary-teal) 70%, var(--accent-amber) 100%); }
+  .slide-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
+    border-bottom: 2px solid var(--border-light); padding-bottom: 10px; margin-bottom: 14px; }
+  .tag { display: inline-block; background: var(--primary-teal); color: #FFF; font-size: 13px; font-weight: 600;
+    padding: 4px 12px; border-radius: 20px; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .tag.amber { background: var(--accent-amber); } .tag.pink { background: var(--c-social); }
+  .slide-title { font-size: 27px; font-weight: 700; color: var(--primary-teal); line-height: 1.25; }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .time-badge { background: var(--accent-soft); color: var(--accent-amber); font-weight: 700; font-size: 14px;
+    padding: 6px 14px; border-radius: 8px; white-space: nowrap; }
+  .join-mini { display: flex; align-items: center; gap: 8px; background: #FFF; border: 1px solid var(--border-light);
+    border-radius: 10px; padding: 5px 8px; font-size: 12px; color: var(--text-muted); line-height: 1.35; }
+  .join-mini .qr-mini { width: 66px; height: 66px; }
+  .join-mini .qr-mini svg { display: block; }
+  .join-mini b { color: var(--primary-teal); font-size: 14px; }
+  .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; min-height: 0; }
+  .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-muted);
+    border-top: 1px solid var(--border-light); padding-top: 9px; margin-top: 9px; }
+
+  /* Cover */
+  .cover-slide { background: linear-gradient(135deg, var(--primary-teal) 0%, #143635 100%); color: #FFF; justify-content: center; padding: 52px 64px; }
+  .cover-slide::before { background: var(--accent-amber); }
+  .cover-subtitle { font-size: 17px; color: #A8D5D2; font-weight: 600; letter-spacing: 1px; margin-bottom: 14px; }
+  .cover-title { font-size: 42px; font-weight: 800; line-height: 1.2; margin-bottom: 18px; color: #FFF; }
+  .cover-desc { font-size: 19px; color: #E2ECEB; line-height: 1.6; margin-bottom: 26px; }
+  .cover-meta { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 14.5px; color: #BFD8D6;
+    border-top: 1px solid rgba(255,255,255,0.2); padding-top: 16px; }
+  .cover-grid { display: grid; grid-template-columns: 1fr 300px; gap: 36px; align-items: center; }
+  .join-card { background: #FFF; color: var(--text-dark); border-radius: 18px; padding: 18px; text-align: center; }
+  .join-card .qr-big { width: 200px; height: 200px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; }
+  .join-card h4 { font-size: 17px; color: var(--primary-teal); margin-bottom: 2px; }
+  .join-card .room { font-size: 13px; color: var(--text-muted); }
+  .join-card .room b { font-size: 20px; color: var(--accent-amber); letter-spacing: 2px; }
+  .join-count { margin-top: 8px; font-size: 15px; font-weight: 800; color: var(--primary-teal); }
+  .name-chips { margin-top: 6px; max-height: 58px; overflow: hidden; }
+  .name-chips span { display: inline-block; background: #EEF5F4; color: var(--primary-teal); border-radius: 12px;
+    padding: 2px 8px; font-size: 12px; font-weight: 700; margin: 2px; animation: pop .35s ease; }
+  .sim-link { display: none; margin-top: 8px; font-size: 12px; }
+  .sim-link a { color: var(--accent-amber); font-weight: 700; }
+  body.local .sim-link { display: block; }
+  @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Cards */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .card { background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; padding: 18px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03); display: flex; flex-direction: column; justify-content: space-between; }
+  .card.highlight { border-left: 5px solid var(--accent-amber); background: #FFFDFB; }
+  .card.teal-border { border-top: 4px solid var(--primary-teal); }
+  .card h3 { font-size: 17.5px; color: var(--primary-teal); margin-bottom: 8px; }
+  .card p, .card li { font-size: 14.8px; line-height: 1.55; }
+  .card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .quote-box { background: var(--primary-teal); color: #FFF; padding: 15px 24px; border-radius: 12px; font-size: 18px; text-align: center; line-height: 1.5; }
+  .elder-note { background: #EEF5F4; border: 1px dashed var(--secondary-teal); border-radius: 10px; padding: 8px 12px;
+    font-size: 13px; line-height: 1.5; color: var(--primary-teal); }
+  .elder-note strong { color: var(--accent-amber); }
+
+  .btn { background: var(--accent-soft); color: var(--accent-amber); border: 1px solid var(--accent-amber); padding: 6px 12px;
+    border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .btn:hover { background: var(--accent-amber); color: #FFF; }
+  .btn.teal { background: var(--primary-teal); color: #FFF; border-color: var(--primary-teal); }
+  .btn.teal:hover { background: var(--secondary-teal); }
+  .btn.big { font-size: 18px; padding: 10px 24px; border-radius: 30px; background: var(--accent-amber); color: #FFF; }
+
+  /* Radar slide */
+  .radar-wrap { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: center; background: #FFF;
+    padding: 14px 20px; border-radius: 14px; border: 1px solid var(--border-light); }
+  .hand-row { display: grid; grid-template-columns: 100px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #F0ECE6; }
+  .hand-label { font-weight: 700; font-size: 15px; }
+  .hand-q { font-size: 13.5px; color: var(--text-muted); line-height: 1.4; }
+  .counter { display: none; align-items: center; gap: 6px; }
+  .counter button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-light); background: var(--bg-cream);
+    font-size: 16px; font-weight: 700; cursor: pointer; color: var(--primary-teal); }
+  .counter .num { width: 30px; text-align: center; font-weight: 800; font-size: 17px; color: var(--accent-amber); }
+  .online-count { font-weight: 800; font-size: 16px; color: var(--accent-amber); min-width: 56px; text-align: right; }
+  body.hands .counter { display: flex; } body.hands .online-count { display: none; }
+  .radar-status { display: flex; gap: 10px; align-items: center; font-size: 13px; color: var(--text-muted); margin-top: 8px; flex-wrap: wrap; }
+  .radar-status b { color: var(--primary-teal); font-size: 15px; }
+  .hands-only { display: none; } body.hands .hands-only { display: inline-flex; align-items: center; gap: 6px; }
+  body.hands .online-only { display: none; }
+  .radar-status input { width: 54px; padding: 3px 6px; border: 1px solid var(--border-light); border-radius: 6px; font-size: 14px; }
+
+  /* Wheel slide */
+  .wheel-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: center; }
+  .wheel-box { position: relative; width: 290px; height: 290px; margin: 0 auto; }
+  .wheel-pointer { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 0;
+    border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 28px solid var(--primary-teal); z-index: 3; }
+  #wheelSvg { width: 290px; height: 290px; transition: transform 3.8s cubic-bezier(0.17, 0.85, 0.25, 1); }
+  .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; border-radius: 50%;
+    background: #FFF; border: 4px solid var(--primary-teal); display: flex; align-items: center; justify-content: center;
+    font-weight: 800; color: var(--primary-teal); font-size: 15px; cursor: pointer; z-index: 2; user-select: none; }
+  .mission-card { background: #FFF; border-radius: 16px; border: 1px solid var(--border-light); padding: 18px 22px; min-height: 205px;
+    display: flex; flex-direction: column; justify-content: space-between; border-top: 8px solid var(--primary-teal); }
+  .mission-cat { font-size: 14px; font-weight: 800; color: var(--text-muted); letter-spacing: 1px; }
+  .mission-title { font-size: 28px; font-weight: 800; color: var(--primary-teal); margin: 4px 0 8px; }
+  .mission-desc { font-size: 18px; line-height: 1.55; }
+  .mission-elder { font-size: 14.5px; color: var(--text-muted); margin-top: 4px; }
+  .mission-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; gap: 12px; }
+  .timer { font-size: 36px; font-weight: 800; color: var(--accent-amber); font-variant-numeric: tabular-nums; min-width: 90px; }
+  .timer.done { color: var(--c-social); font-size: 24px; }
+  .live-strip { background: #FFF; border: 1px solid var(--border-light); border-radius: 12px; padding: 9px 14px; font-size: 13.5px; min-height: 62px; }
+  .live-strip .done-count { font-weight: 800; color: var(--primary-teal); margin-right: 10px; }
+  .wall span { display: inline-block; background: #FCE8EC; color: #B23A52; border-radius: 14px; padding: 3px 10px; font-size: 13px;
+    font-weight: 700; margin: 2px; animation: pop .4s ease; }
+  .wall.big span { font-size: 16px; padding: 6px 14px; background: rgba(255,255,255,0.14); color: #FFF; margin: 4px; }
+
+  /* Vote slide */
+  .vote-pose { margin-top: 8px; background: var(--accent-soft); border-radius: 8px; padding: 7px 10px; font-size: 14px; font-weight: 700;
+    color: var(--accent-amber); text-align: center; }
+  .vote-bar { height: 12px; background: #EFEAE3; border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .vote-bar .fill { height: 100%; width: 0; background: var(--accent-amber); transition: width .5s ease; }
+  .vote-num { font-size: 13px; font-weight: 800; color: var(--primary-teal); margin-top: 4px; text-align: right; }
+  .vote-banner { background: var(--primary-teal); color: #FFF; border-radius: 12px; padding: 11px 18px; display: flex; align-items: center;
+    justify-content: space-between; gap: 16px; font-size: 16.5px; font-weight: 600; }
+  .vote-banner small { display: block; font-size: 13px; font-weight: 400; color: #BFD8D6; margin-top: 2px; }
+
+  /* Control bar */
+  .control-bar { background: #111314; color: #E0E0E0; padding: 8px 20px; display: flex; align-items: center; gap: 14px; border-top: 1px solid #2C3032; }
+  .nav-buttons { display: flex; align-items: center; gap: 10px; }
+  .nav-btn { background: var(--primary-teal); color: #FFF; border: none; padding: 7px 14px; border-radius: 6px; font-size: 14px;
+    font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+  .nav-btn.secondary { background: #2C3032; }
+  .nav-btn.small { font-size: 12.5px; padding: 6px 10px; background: #2C3032; }
+  .speaker-notes-box { flex: 1; background: #1E2224; border-left: 4px solid var(--accent-amber); padding: 7px 14px; border-radius: 4px;
+    font-size: 13.5px; line-height: 1.45; color: #D0D7DE; max-height: 66px; overflow-y: auto; }
+  .notes-label { color: var(--accent-amber); font-weight: 700; margin-right: 6px; }
+  .tools { display: flex; flex-direction: column; gap: 5px; align-items: stretch; }
+  .tools-row { display: flex; gap: 6px; }
+  .conn { font-size: 12px; color: #9AA4AA; white-space: nowrap; }
+  #clock { font-variant-numeric: tabular-nums; }
+  body.notes-hidden .speaker-notes-box { visibility: hidden; }
+</style>
+</head>
+<body>
+
+<div class="presentation-wrapper">
+
+  <!-- 1 封面 -->
+  <div class="slide cover-slide active" data-mode="lobby" data-notes="【開場 0:00-0:30】（一邊講一邊讓大家掃 QR）大家好！請先拿出手機掃右邊的 QR Code，輸入暱稱就加入了。今天有三個小互動，手機只是用來發任務、計票，真正的互動要跟隔壁的人一起做。今天我想用『促進健康老化的五類活動』這個架構，分享這學期在『高齡職能生活型態再設計』的收穫。">
+    <div class="cover-grid">
+      <div>
+        <div class="cover-subtitle">高齡職能生活型態再設計</div>
+        <h1 class="cover-title">讓生活重新平衡的<br>五把鑰匙</h1>
+        <p class="cover-desc">從「動作訓練」到「五類活動平衡」</p>
+        <div class="cover-meta">
+          <span><strong>報告人：</strong>任庭昀</span>
+        </div>
+      </div>
+      <div class="join-card">
+        <div class="qr-big" id="qrBig"></div>
+        <h4>📱 手機掃描加入互動</h4>
+        <div class="room">房號 <b class="room-code">----</b></div>
+        <div class="join-count">已加入 <span class="player-count">0</span> 人</div>
+        <div class="name-chips" id="nameChips"></div>
+        <div class="sim-link">排練模式：<a href="#" class="open-sim">＋開一個模擬手機分頁</a></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 破題 -->
+  <div class="slide" data-mode="idle" data-notes="【破題 0:30-1:00】過去在臨床醫學與運動復健的訓練中，我們習慣把健康看成『生理指標正常』或『關節活動度達標』。但這堂課讓我學會從『生活編排』的角度看人——健康不只是修理單一零件，而是五類職能活動的動態平衡。">
+    <div class="slide-header">
+      <div><span class="tag">核心視角轉換</span><h2 class="slide-title">從「修零件」到「調生態」的健康觀</h2></div>
+      <div class="header-right"></div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card">
+          <h3>🩺 過去的單點醫療／運動視角</h3>
+          <ul>
+            <li>聚焦於<strong>疾病消除</strong>與單一器官功能（肌力、柔軟度、生理數據）。</li>
+            <li>介入方式傾向標準化處方（例如：每天做 3 組伸展運動）。</li>
+            <li>容易忽略個案所處的環境阻礙與內在生活意義。</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3>🌱 職能生活型態再造（LMP）視角</h3>
+          <ul>
+            <li>健康是<strong>身體、精神與社會</strong>的完整安適狀態（ICF 雙向互動）。</li>
+            <li>透過<strong>日常活動編排（Orchestration）</strong>，讓有意義的活動成為療癒本身。</li>
+            <li>核心鑰匙：<strong>促進健康老化的五類活動</strong>缺一不可。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-box">「主動參與有意義的職能活動，即為生活的本身，也是預防老化最核心的處方。」</div>
+    </div>
+    <div class="slide-footer"><span>Lifestyle Redesign® 生活型態再造方案</span><span>2 / 9</span></div>
+  </div>
+
+  <!-- 3 Q1 -->
+  <div class="slide" data-mode="idle" data-notes="【Q1 最有感覺的功課 1:00-1:50】第一個問題：哪個功課最有感覺？我對『促進健康老化的五類活動』最有共鳴，它串起了老師的 12 個 LMP 模組。我最大的洞見是骨牌效應：很多長輩退化，不是因為身體不能動，而是先失去了生產性角色或靈性寄託，接著不想出門社交，最後才是身體活動下降。光說不準——請拿出手機，我們現場來測全班的五角形。">
+    <div class="slide-header">
+      <div><span class="tag">題目 1 ｜ 最有感覺的職能功課</span><h2 class="slide-title">健康老化五類活動：缺一角就會傾斜的生活生態系</h2></div>
+      <div class="header-right"></div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-5">
+        <div class="card teal-border"><h3>🏃 身體活動</h3><p>肌力、伸展與居家身體力學（模組 4、5、8），維持日常行動獨立。</p></div>
+        <div class="card teal-border"><h3>🧠 心智活動</h3><p>抽象思考、認知調適與新科技學習（模組 7、9），保持大腦彈性。</p></div>
+        <div class="card teal-border"><h3>✨ 靈性活動</h3><p>生命敘事、價值感與心靈安適（PALM-S 核心），提供內在穩定力量。</p></div>
+        <div class="card teal-border"><h3>🛠️ 生產性活動</h3><p>家務整理、志工導護與角色貢獻（阿嬌奶奶案例），確認自我價值。</p></div>
+        <div class="card teal-border"><h3>🤝 社交活動</h3><p>團體共學、泡茶聊天與支持網絡（模組 1、10），預防孤立與憂鬱。</p></div>
+      </div>
+      <div class="card highlight">
+        <h3>💡 我的核心洞見：五維度的「骨牌效應」</h3>
+        <p>當一個人失去<strong>生產性角色</strong>（例如退休或中風無法種菜）或<strong>靈性目標</strong>時，往往會連帶失去外出<strong>社交</strong>與維持<strong>身體活動</strong>的內在動機。因此，介入不能只看單一動作，必須從五個維度同步調整。</p>
+      </div>
+    </div>
+    <div class="slide-footer"><span>對應教材：提高身體活動與伸展操含五類活動 / LMP 12 模組</span><span>3 / 9</span></div>
+  </div>
+
+  <!-- 4 互動① 手機五角形 -->
+  <div class="slide" data-mode="radar" data-notes="【互動① 手機五角形 1:50-2:40】請看手機！這一週有做到的就點亮，然後按送出，大約 20 秒。（看作答人數到八成就開始講）大家看，雷達圖是即時長出來的——我們班的生產性和心智幾乎滿格，但身體、靈性、社交都凹下去了。既然社交凹了一塊，那我們現在就馬上來補——下一頁！【網路不穩時】按右下『舉手模式』，改成請大家舉手、你按 + 輸入人數。">
+    <div class="slide-header">
+      <div><span class="tag amber">現場互動 ① ｜ 約 50 秒</span><h2 class="slide-title">手機五角形：全班的職能雷達圖，即時長出來</h2></div>
+      <div class="header-right"><div class="join-mini"></div></div>
+    </div>
+    <div class="slide-body">
+      <div class="radar-wrap">
+        <div>
+          <p style="font-size:14px; color:var(--text-muted); margin-bottom:4px;">
+            <span class="online-only">📱 <strong>這一週</strong>有做到的，在手機上點亮並送出</span>
+            <span class="hands-only">🙋 <strong>這一週</strong>有做到的請舉手、停 3 秒（順便伸展肩膀！）</span>
+          </p>
+          <div id="radarRows"></div>
+          <div class="radar-status">
+            <span class="online-only">已作答 <b id="respCount">0</b> / <span class="player-count">0</span> 人</span>
+            <span class="hands-only">現場人數 <input type="number" id="classSize" min="1" value="20"> 人</span>
+            <button class="btn" id="btnRadarDemo">示範數據</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+          <svg id="radarSvg" width="300" height="262" viewBox="0 0 300 270"></svg>
+          <div class="elder-note"><strong>帶到據點：</strong>改成舉手版、用台語唸題目，坐著舉手就是上肢伸展。</div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>點亮比例 = 該維度的雷達分數（100% = 滿格）</span><span>4 / 9</span></div>
+  </div>
+
+  <!-- 5 互動② 五福轉盤 -->
+  <div class="slide" data-mode="wheel" data-notes="【互動② 五福轉盤 2:40-4:10】這是我設計給社區長輩的團體活動『五福轉盤』，今天請大家先當一次長輩。我一轉，所有人的手機都會跳出同一個任務——但任務要跟隔壁的人面對面完成。（按中間『轉！』→ 唸任務 → 按『開始 30 秒』）……時間到請在手機按完成；轉到『找共同點』的組，把你們最意外的共同點打進手機，它會飛上大螢幕！大家有沒有發現？不管轉到哪一類，都是兩個人一起做。社交不只是第五類活動，它是把其他四類帶進生活的『載體』。">
+    <div class="slide-header">
+      <div><span class="tag pink">現場互動 ② ｜ 社交主場・約 90 秒</span><h2 class="slide-title">五福轉盤：手機收任務，和隔壁一起完成 30 秒</h2></div>
+      <div class="header-right"><div class="join-mini"></div></div>
+    </div>
+    <div class="slide-body">
+      <div class="wheel-layout">
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="wheel-box">
+            <div class="wheel-pointer"></div>
+            <svg id="wheelSvg" viewBox="0 0 310 310"></svg>
+            <div class="wheel-center" id="wheelCenter">轉！</div>
+          </div>
+          <div class="elder-note"><strong>帶到據點：</strong>實體大轉盤或大骰子，任務卡加大字與坐姿版。</div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:10px;">
+          <div class="mission-card" id="missionCard">
+            <div>
+              <div class="mission-cat" id="missionCat">準備好了嗎？</div>
+              <div class="mission-title" id="missionTitle">找到你的搭檔 👋</div>
+              <div class="mission-desc" id="missionDesc">轉向隔壁的同學，兩人一組。按下「轉！」，任務會同時出現在大家的手機上。</div>
+              <div class="mission-elder" id="missionElder"></div>
+            </div>
+            <div class="mission-foot">
+              <span class="timer" id="timer">30</span>
+              <div style="display:flex; gap:8px;">
+                <button class="btn teal" id="btnTimer">▶ 開始 30 秒</button>
+                <button class="btn" id="btnRespin">再轉一次</button>
+              </div>
+            </div>
+          </div>
+          <div class="live-strip">
+            <span class="done-count">✅ 已完成 <span id="doneCount">0</span> 人</span>
+            <span style="color:var(--text-muted)">🤝 共同點牆：</span>
+            <span class="wall" id="wallWheel"><span style="background:#F3F0EC;color:#999">轉到「找共同點」時，手機輸入的共同點會出現在這裡</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>設計原則：每一格都是「雙人任務」— 社交是其他四類活動的載體</span><span>5 / 9</span></div>
+  </div>
+
+  <!-- 6 Q2A -->
+  <div class="slide" data-mode="idle" data-notes="【Q2 專業整合 4:10-5:00】剛才的轉盤其實就是第二題的答案之一：我如何把五類活動整合進專業。在運動調理上，我把單純的『動作指導』升級成『一次活動滿足多個維度』；剛剛大家用手機收任務、面對面完成，也正是我設計高齡 LINE／AI 陪伴工具的邏輯——科技負責提醒和串連，人負責溫度。">
+    <div class="slide-header">
+      <div><span class="tag">題目 2A ｜ 專業實務整合</span><h2 class="slide-title">從「單點動作指導」升級為「五維度生活編排」</h2></div>
+      <div class="header-right"></div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div class="card teal-border">
+          <h3>💪 運動調理與團體活動設計</h3>
+          <ul>
+            <li><strong>融入日常任務：</strong>不再只開制式運動菜單，而是結合居家身體力學（掃地、提物、起身），降低執行門檻。</li>
+            <li><strong>雙人／團體化：</strong>像剛剛的「五福轉盤」，把伸展、腦力、感恩都設計成兩人任務，一次滿足<strong>身體＋心智＋社交</strong>。</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3>🤖 高齡 AI 與 LINE 陪伴工具</h3>
+          <ul>
+            <li><strong>身體模組：</strong>語音提醒與微伸展動畫（重在打破久坐）。</li>
+            <li><strong>心智與靈性模組：</strong>每日趣味腦力題 ＋ 睡前感恩與意義回顧。</li>
+            <li><strong>社交與生產性模組：</strong>完成任務可分享至家庭／據點群組，被按讚、被需要。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="quote-box" style="background: var(--secondary-teal); font-size: 17px;">科技不是取代人的溫度，而是作為「環境促進因子」，把人和人重新串起來。</div>
+    </div>
+    <div class="slide-footer"><span>對應教材：病人賦權模式 (Patient Empowerment) / 模組 9 科技媒介利用</span><span>6 / 9</span></div>
+  </div>
+
+  <!-- 7 Q2B -->
+  <div class="slide" data-mode="idle" data-notes="【Q2 個人生活整合 5:00-5:50】在個人生活上，我就像剛才雷達圖裡的全班一樣——生產性爆表，身體、靈性和社交都是赤字。現在我每週用五類活動當作自我檢視的儀表板，刻意保留散步伸展、不談公事的聚會和靜心時間。">
+    <div class="slide-header">
+      <div><span class="tag">題目 2B ｜ 個人生活整合</span><h2 class="slide-title">以五類活動為「生活儀表板」進行職能自我剖析</h2></div>
+      <div class="header-right"></div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card">
+          <h3>⚠️ 過去的失衡警訊</h3>
+          <ul>
+            <li><strong>生產性／心智超載：</strong>課業、研究、專案佔據 80% 醒著的時間。</li>
+            <li><strong>身體／靈性赤字：</strong>久坐緊繃、缺乏純粹放空與自然連結，累積隱性倦怠。</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <h3>🔧 我的生活再造微行動</h3>
+          <ul>
+            <li><strong>身體：</strong>每工作 50 分鐘做 5 分鐘骨盆與肩頸微伸展。</li>
+            <li><strong>靈性：</strong>每日 15 分鐘靜心呼吸與書寫。</li>
+            <li><strong>社交：</strong>每週一次不談公事的親友聚會。</li>
+          </ul>
+        </div>
+        <div class="card teal-border">
+          <h3>✨ 整合後的正向循環</h3>
+          <ul>
+            <li>透過<strong>職能自我剖析</strong>，提早察覺生活傾斜的徵兆。</li>
+            <li>五個維度重新平衡後，反而提升了<strong>生產性活動</strong>的專注力與創造力。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer"><span>對應教材：Occupational Self-analysis 職能自我分析</span><span>7 / 9</span></div>
+  </div>
+
+  <!-- 8 Q3 + 互動③ -->
+  <div class="slide" data-mode="vote" data-notes="【Q3 課程優化 + 互動③ 5:50-7:20】第三題：這堂課可以如何更好？我提三個建議（各用一句話帶過）。請在手機上投下你最想體驗的一個——投完之後，手機會告訴你要做什麼動作。我數 1、2、3，大家一起做出你那一票的動作！（按 1・2・3）好，看大螢幕的票數……謝謝大家，剛剛又順便伸展了一次！">
+    <div class="slide-header">
+      <div><span class="tag amber">題目 3 ｜ 課程進化 ＋ 現場互動 ③</span><h2 class="slide-title">讓「五類活動」更好的三個提案：手機投票＋身體投票</h2></div>
+      <div class="header-right"><div class="join-mini"></div></div>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card teal-border">
+          <div>
+            <h3>1️⃣ 五類活動自評小工具</h3>
+            <p style="margin-bottom:5px;"><strong>現況：</strong>已有均衡飲食測驗與 Ewant 磨課師平台。</p>
+            <p><strong>提案：</strong>每週 1 分鐘幫五類活動打分，自動產生雷達圖與微行動建議。</p>
+          </div>
+          <div><div class="vote-pose">🙌 雙手高舉過頭</div><div class="vote-bar"><div class="fill" id="vf-0"></div></div><div class="vote-num" id="vn-0">0 票</div></div>
+        </div>
+        <div class="card highlight">
+          <div>
+            <h3>2️⃣ 靈性活動具象化指南</h3>
+            <p style="margin-bottom:5px;"><strong>現況：</strong>老師正發展靈性安適方案（PALM-S）。</p>
+            <p><strong>提案：</strong>增設「非宗教性靈性活動」實作單元（生命敘事、藝術創作、自然連結）。</p>
+          </div>
+          <div><div class="vote-pose">🧘 雙手抱胸深呼吸</div><div class="vote-bar"><div class="fill" id="vf-1"></div></div><div class="vote-num" id="vn-1">0 票</div></div>
+        </div>
+        <div class="card teal-border">
+          <div>
+            <h3>3️⃣ 跨世代共學工作坊</h3>
+            <p style="margin-bottom:5px;"><strong>現況：</strong>目前多聚焦社區長者與樂齡大學族群。</p>
+            <p><strong>提案：</strong>學生與長輩組隊，用「五福轉盤」互相設計五類活動處方。</p>
+          </div>
+          <div><div class="vote-pose">🙏 轉身和隔壁擊掌</div><div class="vote-bar"><div class="fill" id="vf-2"></div></div><div class="vote-num" id="vn-2">0 票</div></div>
+        </div>
+      </div>
+      <div class="vote-banner">
+        <div>📱 先在手機投票，數到三，做出你那一票的動作！<small>已投票 <span id="voteTotal">0</span> 人 ・ 長輩版：直接舉手＋做動作即可</small></div>
+        <button class="btn big" id="countBtn">1・2・3</button>
+      </div>
+    </div>
+    <div class="slide-footer"><span>延伸自：PALM-S 靈性安適方案 / 磨課師與 USR 社區實踐計畫</span><span>8 / 9</span></div>
+  </div>
+
+  <!-- 9 結語 -->
+  <div class="slide cover-slide" data-mode="end" data-notes="【總結與 Q&A 7:20-8:00】（指著共同點牆）這些是剛剛大家在 30 秒內找到的共同點——這就是社交的力量。今天的三個互動，帶到據點時改成舉手、實體轉盤、身體投票，長輩一樣能玩。最後一句話總結：這堂課教會我的，不只是延長生命的長度，更是用五個維度，拓寬生活的寬度。謝謝郭老師，也謝謝每一位轉盤搭檔！">
+    <div style="text-align:center; max-width: 880px; margin: 0 auto;">
+      <div class="cover-subtitle" style="color: var(--accent-amber);">CONCLUSION & REFLECTION</div>
+      <h2 class="cover-title" style="font-size: 34px; line-height: 1.4; margin-bottom: 16px;">
+        「這堂課教會我的，不只是延長生命的長度，<br>更是用<span style="color:#F5B07E;">五個維度</span>，拓寬生活的寬度。」
+      </h2>
+      <p class="cover-desc" style="margin: 0 auto 14px auto; font-size: 17px;">身體為基石・心智保彈性・靈性定方向・生產創價值・社交暖人心</p>
+      <p style="font-size:14px; color:#BFD8D6; margin-bottom:6px;">🤝 今天全班在 30 秒內找到的共同點</p>
+      <div class="wall big" id="wallEnd" style="min-height:44px; margin-bottom:18px;"></div>
+      <div style="display:inline-block; background: rgba(255,255,255,0.12); padding: 12px 30px; border-radius: 30px; font-size: 17px; font-weight: 600;">
+        謝謝我的轉盤搭檔們 ・ 敬請指教 (Q & A)
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="control-bar">
+  <div class="nav-buttons">
+    <button class="nav-btn secondary" id="btnPrev">◀</button>
+    <span id="slideCounter" style="font-size:14px; font-weight:700; min-width:44px; text-align:center;">1 / 9</span>
+    <button class="nav-btn" id="btnNext">▶</button>
+    <button class="nav-btn small" id="btnClock" title="點一下開始／暫停計時，按兩下歸零">⏱ <span id="clock">0:00</span></button>
+  </div>
+  <div class="speaker-notes-box"><span class="notes-label">🎤 講稿：</span><span id="speakerNotesText"></span></div>
+  <div class="tools">
+    <div class="tools-row">
+      <button class="nav-btn small" id="btnMode">📶 手機模式</button>
+      <button class="nav-btn small" id="btnNotes">隱藏講稿</button>
+      <button class="nav-btn small" id="btnReset">🧹 清空互動</button>
+    </div>
+    <span class="conn" id="connStatus">連線中…</span>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/qrcode.js"></script>
+<script src="js/config.js"></script>
+<script src="js/common.js"></script>
+<script>
+(function () {
+  const { DIMS, MISSIONS, VOTES, SPIN_MS, TASK_SEC, param, joinUrl, renderQR, createStore } = window.FA;
+  const S = createStore();
+  const $ = id => document.getElementById(id);
+  if (S.kind === 'local') document.body.classList.add('local');
+
+  /* ---------- Room & join ---------- */
+  let room = param('room') || localStorage.getItem('jj5d_room') || String(Math.floor(1000 + Math.random() * 9000));
+  localStorage.setItem('jj5d_room', room);
+  const base = 'rooms/' + room;
+  const url = joinUrl(room);
+
+  document.querySelectorAll('.room-code').forEach(el => el.textContent = room);
+  renderQR($("qrBig"), url, 200);
+  document.querySelectorAll('.join-mini').forEach(el => {
+    el.innerHTML = '<div class="qr-mini"></div><div>還沒加入？掃我<br>房號 <b>' + room + '</b><br>已加入 <span class="player-count">0</span> 人</div>';
+    renderQR(el.querySelector('.qr-mini'), url, 66);
+  });
+  document.querySelectorAll('.open-sim').forEach(a => a.addEventListener('click', e => { e.preventDefault(); window.open(url, '_blank'); }));
+
+  S.onConnected(ok => {
+    $('connStatus').textContent = S.kind === 'local'
+      ? '🟡 排練模式（未設定 Firebase）・房號 ' + room
+      : (ok ? '🟢 已連線・房號 ' + room : '🔴 連線中斷，可切換舉手模式');
+  });
+
+  let players = {};
+  S.on(base + '/players', v => {
+    players = v || {};
+    const list = Object.values(players).sort((a, b) => (a.at || 0) - (b.at || 0));
+    document.querySelectorAll('.player-count').forEach(el => el.textContent = list.length);
+    const box = $('nameChips'); box.innerHTML = '';
+    list.slice(-14).forEach(p => { const s = document.createElement('span'); s.textContent = p.name; box.appendChild(s); });
+    drawRadar();
+  });
+
+  /* ---------- Navigation ---------- */
+  let current = 0;
+  const slides = document.querySelectorAll('.slide');
+  function showSlide(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === current));
+    $('slideCounter').textContent = (current + 1) + ' / ' + slides.length;
+    $('speakerNotesText').textContent = slides[current].dataset.notes || '';
+    S.set(base + '/state/mode', slides[current].dataset.mode || 'idle');
+  }
+  $('btnPrev').onclick = () => showSlide(current - 1);
+  $('btnNext').onclick = () => showSlide(current + 1);
+  document.addEventListener('keydown', e => {
+    const t = (e.target.tagName || '').toLowerCase();
+    if (t === 'input' || t === 'textarea') return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); showSlide(current + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+    else if (e.key === ' ' && t !== 'button') { e.preventDefault(); showSlide(current + 1); }
+  });
+
+  /* ---------- Tools ---------- */
+  let handsMode = false;
+  $('btnMode').onclick = () => {
+    handsMode = !handsMode;
+    document.body.classList.toggle('hands', handsMode);
+    $('btnMode').textContent = handsMode ? '🙋 舉手模式' : '📶 手機模式';
+    drawRadar();
+  };
+  $('btnNotes').onclick = () => {
+    const h = document.body.classList.toggle('notes-hidden');
+    $('btnNotes').textContent = h ? '顯示講稿' : '隱藏講稿';
+  };
+  let resetArmed = null;
+  $('btnReset').onclick = () => {
+    if (!resetArmed) {
+      $('btnReset').textContent = '再按一次確認';
+      resetArmed = setTimeout(() => { resetArmed = null; $('btnReset').textContent = '🧹 清空互動'; }, 2500);
+      return;
+    }
+    clearTimeout(resetArmed); resetArmed = null; $('btnReset').textContent = '🧹 清空互動';
+    ['radar', 'votes', 'done', 'common', 'state/wheel'].forEach(p => S.remove(base + '/' + p));
+    hands = [0, 0, 0, 0, 0]; demo = null; drawRadar(); resetWheelCard();
+  };
+
+  // presenter clock
+  let clockStart = null, clockAcc = 0, clockTick = null, lastClick = 0;
+  function clockShow() {
+    const ms = clockAcc + (clockStart ? Date.now() - clockStart : 0);
+    const s = Math.floor(ms / 1000);
+    $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    $('btnClock').style.background = s >= 480 ? '#B23A52' : (s >= 420 ? '#8A5A1E' : '');
+  }
+  $('btnClock').onclick = () => {
+    const now = Date.now();
+    if (now - lastClick < 350) { clockStart = null; clockAcc = 0; clearInterval(clockTick); clockTick = null; clockShow(); lastClick = 0; return; }
+    lastClick = now;
+    if (clockStart) { clockAcc += now - clockStart; clockStart = null; clearInterval(clockTick); clockTick = null; }
+    else { clockStart = now; clockTick = setInterval(clockShow, 500); }
+    clockShow();
+  };
+
+  /* ---------- 互動① 雷達 ---------- */
+  let resp = {}, hands = [0, 0, 0, 0, 0], demo = null;
+  const rows = $('radarRows');
+  DIMS.forEach((d, i) => {
+    const r = document.createElement('div'); r.className = 'hand-row';
+    r.innerHTML = '<span class="hand-label" style="color:' + d.color + '">' + d.icon + ' ' + d.name + '</span>' +
+      '<span class="hand-q">' + d.q + '</span>' +
+      '<span><span class="online-count" id="oc-' + i + '">0 人</span>' +
+      '<span class="counter"><button data-i="' + i + '" data-d="-1">−</button><span class="num" id="hc-' + i + '">0</span><button data-i="' + i + '" data-d="1">+</button></span></span>';
+    rows.appendChild(r);
+  });
+  rows.addEventListener('click', e => {
+    const b = e.target.closest('button[data-i]'); if (!b) return;
+    const i = +b.dataset.i;
+    hands[i] = Math.max(0, Math.min(classSize(), hands[i] + (+b.dataset.d)));
+    drawRadar();
+  });
+  $('classSize').addEventListener('input', drawRadar);
+  $('btnRadarDemo').onclick = () => {
+    demo = demo ? null : [0.3, 0.85, 0.2, 0.95, 0.4];
+    $('btnRadarDemo').textContent = demo ? '關閉示範' : '示範數據';
+    drawRadar();
+  };
+  function classSize() { const v = parseInt($('classSize').value, 10); return v > 0 ? v : 1; }
+  S.on(base + '/radar', v => { resp = v || {}; drawRadar(); });
+
+  function radarRatios() {
+    if (demo) return demo.slice();
+    if (handsMode) return hands.map(h => Math.min(1, h / classSize()));
+    const arr = Object.values(resp).filter(s => typeof s === 'string');
+    const n = arr.length;
+    return DIMS.map((_, i) => n ? arr.filter(s => s[i] === '1').length / n : 0);
+  }
+  function drawRadar() {
+    const arr = Object.values(resp).filter(s => typeof s === 'string');
+    $('respCount').textContent = arr.length;
+    DIMS.forEach((_, i) => {
+      $('oc-' + i).textContent = arr.filter(s => s[i] === '1').length + ' 人';
+      $('hc-' + i).textContent = hands[i];
+    });
+    const ratios = radarRatios();
+    const cx = 150, cy = 140, maxR = 90;
+    const pt = (r, i) => { const a = Math.PI * 2 * i / 5 - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+    let h = '';
+    for (let l = 1; l <= 5; l++) h += '<polygon points="' + [0,1,2,3,4].map(i => pt(maxR / 5 * l, i).join(',')).join(' ') + '" fill="none" stroke="#D8D2C7"/>';
+    DIMS.forEach((d, i) => {
+      const [x, y] = pt(maxR, i);
+      h += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="#D8D2C7"/>';
+      const a = Math.PI * 2 * i / 5 - Math.PI / 2, lx = cx + (maxR + 26) * Math.cos(a), ly = cy + (maxR + 18) * Math.sin(a);
+      h += '<text x="' + lx + '" y="' + (ly - 7) + '" font-size="13" font-weight="800" fill="' + d.color + '" text-anchor="middle" dominant-baseline="middle">' + d.name + '</text>';
+      h += '<text x="' + lx + '" y="' + (ly + 9) + '" font-size="12" font-weight="700" fill="#5A626A" text-anchor="middle" dominant-baseline="middle">' + Math.round(ratios[i] * 100) + '%</text>';
+    });
+    const pts = ratios.map((r, i) => pt(maxR * r, i));
+    h += '<polygon points="' + pts.map(p => p.join(',')).join(' ') + '" fill="rgba(217,119,54,0.33)" stroke="#D97736" stroke-width="2.5"/>';
+    pts.forEach((p, i) => h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5" fill="' + DIMS[i].color + '"/>');
+    $('radarSvg').innerHTML = h;
+  }
+
+  /* ---------- 互動② 五福轉盤 ---------- */
+  (function buildWheel() {
+    const cx = 155, cy = 155, r = 150; let h = '';
+    MISSIONS.forEach((m, i) => {
+      const a0 = (i * 72 - 90) * Math.PI / 180, a1 = ((i + 1) * 72 - 90) * Math.PI / 180;
+      h += '<path d="M' + cx + ',' + cy + ' L' + (cx + r * Math.cos(a0)) + ',' + (cy + r * Math.sin(a0)) +
+           ' A' + r + ',' + r + ' 0 0 1 ' + (cx + r * Math.cos(a1)) + ',' + (cy + r * Math.sin(a1)) + ' Z" fill="' + m.color + '" stroke="#FFF" stroke-width="3"/>';
+      const am = (i * 72 + 36 - 90) * Math.PI / 180, tx = cx + r * 0.66 * Math.cos(am), ty = cy + r * 0.66 * Math.sin(am);
+      let rot = i * 72 + 36; if (rot > 90 && rot < 270) rot += 180;
+      h += '<g transform="translate(' + tx + ',' + ty + ') rotate(' + rot + ')"><text y="-10" font-size="26" text-anchor="middle" dominant-baseline="middle">' + DIMS[i].icon +
+           '</text><text y="18" font-size="16" font-weight="800" fill="#FFF" text-anchor="middle" dominant-baseline="middle">' + DIMS[i].name + '</text></g>';
+    });
+    h += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#1E4D4B" stroke-width="5"/>';
+    $('wheelSvg').innerHTML = h;
+  })();
+
+  let wheelRot = 0, spinning = false, lastIdx = -1, spinId = null, timerId = null, done = {};
+  function resetWheelCard() {
+    stopTimer(); spinId = null;
+    $('missionCard').style.borderTopColor = '';
+    $('missionCat').textContent = '準備好了嗎？';
+    $('missionTitle').textContent = '找到你的搭檔 👋'; $('missionTitle').style.color = '';
+    $('missionDesc').textContent = '轉向隔壁的同學，兩人一組。按下「轉！」，任務會同時出現在大家的手機上。';
+    $('missionElder').textContent = '';
+    updateDone();
+  }
+  function spin() {
+    if (spinning) return;
+    spinning = true; stopTimer();
+    let idx; do { idx = Math.floor(Math.random() * 5); } while (idx === lastIdx);
+    lastIdx = idx;
+    spinId = 's' + Date.now().toString(36);
+    S.set(base + '/state/wheel', { idx, spinId, spinAt: S.now(), timerStart: 0 });
+    wheelRot = wheelRot - (wheelRot % 360) + 360 * 5 + (360 - (idx * 72 + 36)) + (Math.random() * 40 - 20);
+    $('wheelSvg').style.transform = 'rotate(' + wheelRot + 'deg)';
+    $('missionCat').textContent = '轉盤轉動中…';
+    $('missionTitle').textContent = '🎡 🎡 🎡'; $('missionTitle').style.color = '';
+    $('missionDesc').textContent = '猜猜看會是哪一類？'; $('missionElder').textContent = '';
+    updateDone();
+    setTimeout(() => {
+      const m = MISSIONS[idx];
+      $('missionCard').style.borderTopColor = m.color;
+      $('missionCat').textContent = m.cat + '｜雙人任務 30 秒';
+      $('missionTitle').textContent = m.title; $('missionTitle').style.color = m.color;
+      $('missionDesc').textContent = m.desc;
+      $('missionElder').textContent = '（' + m.elder + '）';
+      spinning = false;
+    }, SPIN_MS);
+  }
+  $('wheelCenter').onclick = spin;
+  $('btnRespin').onclick = spin;
+
+  function stopTimer() { if (timerId) clearInterval(timerId); timerId = null; $('timer').textContent = TASK_SEC; $('timer').classList.remove('done'); }
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.25].forEach(d => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.25, ctx.currentTime + d);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + d + 0.2);
+        o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.22);
+      });
+    } catch (e) {}
+  }
+  $('btnTimer').onclick = () => {
+    if (spinning) return;
+    stopTimer();
+    if (spinId) S.update(base + '/state/wheel', { timerStart: S.now() });
+    let s = TASK_SEC;
+    timerId = setInterval(() => {
+      s--;
+      if (s <= 0) { clearInterval(timerId); timerId = null; $('timer').textContent = '時間到！'; $('timer').classList.add('done'); beep(); }
+      else $('timer').textContent = s;
+    }, 1000);
+  };
+
+  S.on(base + '/done', v => { done = v || {}; updateDone(); });
+  function updateDone() { $('doneCount').textContent = spinId && done[spinId] ? Object.keys(done[spinId]).length : 0; }
+
+  S.on(base + '/common', v => {
+    const items = Object.values(v || {}).filter(x => x && typeof x.text === 'string');
+    ['wallWheel', 'wallEnd'].forEach((id, k) => {
+      const box = $(id);
+      if (!items.length) { if (k === 1) box.innerHTML = ''; return; }
+      box.innerHTML = '';
+      items.slice(k === 0 ? -6 : -14).forEach(it => { const s = document.createElement('span'); s.textContent = it.text; box.appendChild(s); });
+    });
+  });
+
+  /* ---------- 互動③ 投票 ---------- */
+  S.on(base + '/votes', v => {
+    const arr = Object.values(v || {}).filter(x => x === 0 || x === 1 || x === 2);
+    const c = [0, 0, 0]; arr.forEach(x => c[x]++);
+    const max = Math.max(1, ...c);
+    c.forEach((n, i) => { $('vf-' + i).style.width = (n / max * 100) + '%'; $('vn-' + i).textContent = n + ' 票'; });
+    $('voteTotal').textContent = arr.length;
+  });
+  $('countBtn').onclick = () => {
+    const b = $('countBtn'), seq = ['1', '2', '3', '動作！🙌']; let i = 0;
+    b.textContent = seq[0];
+    S.set(base + '/state/countAt', S.now());
+    const id = setInterval(() => {
+      i++; if (i < seq.length) b.textContent = seq[i];
+      if (i === seq.length - 1) { clearInterval(id); setTimeout(() => b.textContent = '1・2・3', 3000); }
+    }, 800);
+  };
+
+  showSlide(0);
+  drawRadar();
+})();
+</script>
+</body>
+</html>

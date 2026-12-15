@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": true,
+        ".write": true,
+        "players": {
+          "$pid": {
+            ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 16"
+          }
+        },
+        "common": {
+          "$id": {
+            ".validate": "newData.child('text').isString() && newData.child('text').val().length <= 30"
+          }
+        }
+      }
+    }
+  }
+}
