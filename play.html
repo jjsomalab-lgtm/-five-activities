@@ -110,6 +110,11 @@
 
   function start() {
     document.getElementById('me').textContent = name + '・房號 ' + room;
+    if (S.kind === 'local') {
+      const warn = el('div', { style: 'background:#FCE8EC;color:#B23A52;font-size:13.5px;font-weight:700;padding:10px 14px;text-align:center;line-height:1.5' },
+        '⚠️ 尚未連線：主持人還沒設定 Firebase（js/config.js），手機無法和大螢幕同步');
+      document.body.insertBefore(warn, app);
+    }
     S.set(base() + '/players/' + pid, { name, at: S.now() });
     show(el('div', { class: 'card center' }, el('div', { class: 'big-emoji' }, '⏳'), el('p', {}, '連線中…')));
     S.on(base() + '/state', v => { state = v || {}; render(); });

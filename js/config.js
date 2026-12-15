@@ -1,22 +1,14 @@
 // =============================================================
-//  Firebase 設定（README 第 1 步）
-//  - 保持 null：排練模式，只能在「同一台電腦」開多個分頁測試
-//  - 貼上 Firebase 給你的設定：全班手機都能即時連線
+//  Firebase 設定（已填好）
+//  這組設定放在公開網頁上是正常的，安全性由資料庫規則控管。
 // =============================================================
 
-window.FIREBASE_CONFIG = null;
-
-/*  貼上後會長得像這樣（把上面那行 null 刪掉）：
-
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSy......",
+  apiKey: "AIzaSyC8yiCMH99FqUHP7FpNO3OKKc3YL_-c-oI",
   authDomain: "five-activities.firebaseapp.com",
   databaseURL: "https://five-activities-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "five-activities",
-  storageBucket: "five-activities.appspot.com",
-  messagingSenderId: "1234567890",
-  appId: "1:1234567890:web:abcdef"
+  storageBucket: "five-activities.firebasestorage.app",
+  messagingSenderId: "977741174080",
+  appId: "1:977741174080:web:b165640a2eb69e0d7716a5"
 };
-
-  ⚠️ 一定要有 databaseURL 這一行！
-*/
