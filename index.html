@@ -15,15 +15,15 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
     background-color: #1A1D1E; color: var(--text-dark); display: flex; flex-direction: column; height: 100vh; overflow: hidden;
   }
-  .presentation-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; padding: 18px; min-height: 0; }
+  .presentation-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; overflow: hidden; --s: 1; }
   .slide {
-    display: none; width: 100%; max-width: 1120px; aspect-ratio: 16 / 9; max-height: 100%;
+    display: none; width: 1120px; height: 630px; flex-shrink: 0; transform: scale(var(--s)); transform-origin: center center;
     background: var(--bg-cream); border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.45);
     padding: 36px 50px; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;
     animation: fadeIn 0.3s ease;
   }
   .slide.active { display: flex; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
   .slide::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 8px;
     background: linear-gradient(90deg, var(--primary-teal) 0%, var(--secondary-teal) 70%, var(--accent-amber) 100%); }
   .slide-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;
@@ -157,6 +157,11 @@
   .conn { font-size: 12px; color: #9AA4AA; white-space: nowrap; }
   #clock { font-variant-numeric: tabular-nums; }
   body.notes-hidden .speaker-notes-box { visibility: hidden; }
+  /* 全螢幕：隱藏控制列，滑鼠移到最下方才出現 */
+  body.fs .control-bar { position: fixed; left: 0; right: 0; bottom: 0; transform: translateY(100%); transition: transform .25s; z-index: 50; }
+  body.fs.bar-peek .control-bar { transform: none; }
+  body.fs .slide { border-radius: 0; box-shadow: none; }
+  body.fs { background: #000; }
 </style>
 </head>
 <body>
@@ -443,6 +448,7 @@
   <div class="tools">
     <div class="tools-row">
       <button class="nav-btn small" id="btnMode">📶 手機模式</button>
+      <button class="nav-btn small" id="btnFull" title="快捷鍵 F">⛶ 全螢幕</button>
       <button class="nav-btn small" id="btnNotes">隱藏講稿</button>
       <button class="nav-btn small" id="btnReset">🧹 清空互動</button>
     </div>
@@ -719,6 +725,43 @@
     }, 800);
   };
 
+  /* ---------- 等比例縮放＋全螢幕 ---------- */
+  const wrap = document.querySelector('.presentation-wrapper');
+  function fit() {
+    const fs = document.body.classList.contains('fs');
+    const pad = fs ? 0 : 24;
+    const w = wrap.clientWidth - pad, h = wrap.clientHeight - pad;
+    wrap.style.setProperty('--s', Math.max(0.2, Math.min(w / 1120, h / 630)));
+  }
+  window.addEventListener('resize', fit);
+  function toggleFull() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) req.call(el); else { document.body.classList.toggle('fs'); fit(); }
+    }
+  }
+  function onFsChange() {
+    document.body.classList.toggle('fs', !!(document.fullscreenElement || document.webkitFullscreenElement));
+    document.body.classList.remove('bar-peek');
+    requestAnimationFrame(fit);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+  $('btnFull').onclick = toggleFull;
+  document.addEventListener('keydown', e => {
+    const t = (e.target.tagName || '').toLowerCase();
+    if (t === 'input' || t === 'textarea') return;
+    if (e.key === 'f' || e.key === 'F') toggleFull();
+  });
+  document.addEventListener('mousemove', e => {
+    if (!document.body.classList.contains('fs')) return;
+    document.body.classList.toggle('bar-peek', e.clientY > window.innerHeight - 70);
+  });
+
+  fit();
   showSlide(0);
   drawRadar();
 })();
