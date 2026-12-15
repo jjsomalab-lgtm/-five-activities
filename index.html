@@ -444,12 +444,11 @@
     <button class="nav-btn" id="btnNext">▶</button>
     <button class="nav-btn small" id="btnClock" title="點一下開始／暫停計時，按兩下歸零">⏱ <span id="clock">0:00</span></button>
   </div>
-  <div class="speaker-notes-box"><span class="notes-label">🎤 講稿：</span><span id="speakerNotesText"></span></div>
+  <div style="flex:1"></div>
   <div class="tools">
     <div class="tools-row">
       <button class="nav-btn small" id="btnMode">📶 手機模式</button>
       <button class="nav-btn small" id="btnFull" title="快捷鍵 F">⛶ 全螢幕</button>
-      <button class="nav-btn small" id="btnNotes">隱藏講稿</button>
       <button class="nav-btn small" id="btnReset">🧹 清空互動</button>
     </div>
     <span class="conn" id="connStatus">連線中…</span>
@@ -505,7 +504,6 @@
     current = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach((s, k) => s.classList.toggle('active', k === current));
     $('slideCounter').textContent = (current + 1) + ' / ' + slides.length;
-    $('speakerNotesText').textContent = slides[current].dataset.notes || '';
     S.set(base + '/state/mode', slides[current].dataset.mode || 'idle');
   }
   $('btnPrev').onclick = () => showSlide(current - 1);
@@ -525,10 +523,6 @@
     document.body.classList.toggle('hands', handsMode);
     $('btnMode').textContent = handsMode ? '🙋 舉手模式' : '📶 手機模式';
     drawRadar();
-  };
-  $('btnNotes').onclick = () => {
-    const h = document.body.classList.toggle('notes-hidden');
-    $('btnNotes').textContent = h ? '顯示講稿' : '隱藏講稿';
   };
   let resetArmed = null;
   $('btnReset').onclick = () => {
