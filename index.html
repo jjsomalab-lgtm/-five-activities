@@ -449,7 +449,7 @@
     <div class="tools-row">
       <button class="nav-btn small" id="btnMode">📶 手機模式</button>
       <button class="nav-btn small" id="btnFull" title="快捷鍵 F">⛶ 全螢幕</button>
-      <button class="nav-btn small" id="btnReset">🧹 清空互動</button>
+      <button class="nav-btn small" id="btnReset" title="清空加入名單與所有互動資料（還開著網頁的手機會自動重新加入）">🧹 清空互動</button>
     </div>
     <span class="conn" id="connStatus">連線中…</span>
   </div>
@@ -457,9 +457,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/qrcode.js?v=4"></script>
-<script src="js/config.js?v=4"></script>
-<script src="js/common.js?v=4"></script>
+<script src="js/qrcode.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/common.js?v=5"></script>
 <script>
 (function () {
   const { DIMS, MISSIONS, VOTES, SPIN_MS, TASK_SEC, param, joinUrl, renderQR, createStore } = window.FA;
@@ -540,7 +540,7 @@
       return;
     }
     clearTimeout(resetArmed); resetArmed = null; $('btnReset').textContent = '🧹 清空互動';
-    ['radar', 'votes', 'done', 'common', 'state/wheel'].forEach(p => S.remove(base + '/' + p));
+    ['players', 'radar', 'votes', 'done', 'common', 'state/wheel', 'state/countAt'].forEach(p => S.remove(base + '/' + p));
     hands = [0, 0, 0, 0, 0]; demo = null; drawRadar(); resetWheelCard();
   };
 

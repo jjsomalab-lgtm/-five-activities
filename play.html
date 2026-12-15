@@ -58,8 +58,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/config.js?v=4"></script>
-<script src="js/common.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/common.js?v=5"></script>
 <script>
 (function () {
   const { DIMS, MISSIONS, VOTES, SPIN_MS, TASK_SEC, param, createStore } = window.FA;
@@ -123,7 +123,14 @@
         '⚠️ 尚未連線：主持人還沒設定 Firebase（js/config.js），手機無法和大螢幕同步');
       document.body.insertBefore(warn, app);
     }
-    S.set(base() + '/players/' + pid, { name, at: S.now() });
+    const me = { name, at: S.now() };
+    S.presence(base() + '/players/' + pid, me);
+    // 主持人按「清空互動」後，還開著網頁的人自動重新加入
+    let seen = false;
+    S.on(base() + '/players/' + pid, v => {
+      if (v) { seen = true; return; }
+      if (seen) { seen = false; S.set(base() + '/players/' + pid, { name, at: S.now() }); }
+    });
     show(el('div', { class: 'card center' }, el('div', { class: 'big-emoji' }, '⏳'), el('p', {}, '連線中…')));
     S.on(base() + '/state', v => { state = v || {}; render(); });
   }

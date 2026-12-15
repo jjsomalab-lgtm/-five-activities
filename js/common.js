@@ -93,6 +93,15 @@
         return () => r.off('value', h);
       },
       onConnected: cb => db.ref('.info/connected').on('value', s => cb(!!s.val())),
+      // 在線名單：關掉網頁或斷線時自動移除，重新連上時自動補回
+      presence: (p, v) => {
+        const r = db.ref(p);
+        db.ref('.info/connected').on('value', s => {
+          if (!s.val()) return;
+          r.onDisconnect().remove().catch(fail);
+          w(r.set(Object.assign({}, v, { at: Date.now() + offset })));
+        });
+      },
       now: () => Date.now() + offset
     };
   }
@@ -145,6 +154,7 @@
         return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); };
       },
       onConnected: cb => setTimeout(() => cb(true), 0),
+      presence: (p, v) => write(t => setAt(t, p, v)),
       now: () => Date.now()
     };
   }
