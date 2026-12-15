@@ -457,9 +457,9 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/qrcode.js"></script>
-<script src="js/config.js"></script>
-<script src="js/common.js"></script>
+<script src="js/qrcode.js?v=4"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/common.js?v=4"></script>
 <script>
 (function () {
   const { DIMS, MISSIONS, VOTES, SPIN_MS, TASK_SEC, param, joinUrl, renderQR, createStore } = window.FA;
@@ -485,6 +485,14 @@
     $('connStatus').textContent = S.kind === 'local'
       ? '🟡 排練模式（未設定 Firebase）・房號 ' + room
       : (ok ? '🟢 已連線・房號 ' + room : '🔴 連線中斷，可切換舉手模式');
+  });
+
+  window.addEventListener('fa-error', e => {
+    const msg = String(e.detail || '').toUpperCase().includes('PERMISSION')
+      ? '🔴 權限被拒：請到 Firebase「規則」貼上規則並按「發布」'
+      : '🔴 Firebase 錯誤：' + e.detail;
+    $('connStatus').textContent = msg;
+    $('connStatus').style.color = '#FF8A8A';
   });
 
   let players = {};

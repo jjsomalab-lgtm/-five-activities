@@ -75,16 +75,21 @@
     const db = firebase.database();
     let offset = 0;
     db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
+    const fail = err => {
+      console.error('Firebase 錯誤', err);
+      window.dispatchEvent(new CustomEvent('fa-error', { detail: (err && (err.code || err.message)) || String(err) }));
+    };
+    const w = pr => { if (pr && pr.catch) pr.catch(fail); return pr; };
     return {
       kind: 'firebase',
-      set: (p, v) => db.ref(p).set(v),
-      update: (p, v) => db.ref(p).update(v),
-      push: (p, v) => db.ref(p).push(v),
-      remove: p => db.ref(p).remove(),
+      set: (p, v) => w(db.ref(p).set(v)),
+      update: (p, v) => w(db.ref(p).update(v)),
+      push: (p, v) => w(db.ref(p).push(v)),
+      remove: p => w(db.ref(p).remove()),
       on: (p, cb) => {
         const r = db.ref(p);
         const h = s => cb(s.val());
-        r.on('value', h);
+        r.on('value', h, fail);
         return () => r.off('value', h);
       },
       onConnected: cb => db.ref('.info/connected').on('value', s => cb(!!s.val())),

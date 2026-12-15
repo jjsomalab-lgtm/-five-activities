@@ -58,8 +58,8 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/config.js"></script>
-<script src="js/common.js"></script>
+<script src="js/config.js?v=4"></script>
+<script src="js/common.js?v=4"></script>
 <script>
 (function () {
   const { DIMS, MISSIONS, VOTES, SPIN_MS, TASK_SEC, param, createStore } = window.FA;
@@ -107,6 +107,14 @@
   /* ---------- 主流程 ---------- */
   const base = () => 'rooms/' + room;
   let state = {}, rendered = '', tick = null;
+
+  window.addEventListener('fa-error', e => {
+    if (document.getElementById('faErr')) return;
+    const perm = String(e.detail || '').toUpperCase().includes('PERMISSION');
+    const warn = el('div', { id: 'faErr', style: 'background:#FCE8EC;color:#B23A52;font-size:13.5px;font-weight:700;padding:10px 14px;text-align:center;line-height:1.5' },
+      perm ? '⚠️ 連線被拒絕：主持人的 Firebase 規則還沒發布' : '⚠️ 連線錯誤：' + e.detail);
+    document.body.insertBefore(warn, app);
+  });
 
   function start() {
     document.getElementById('me').textContent = name + '・房號 ' + room;
